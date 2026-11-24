@@ -90,4 +90,4 @@ Una vez iniciada la aplicación, puedes explorar la API y verificar el estado de
   ```text
   http://localhost:8082/h2-console
   ```
-  *(JDBC URL: `jdbc:h2:mem:inventorydb`, User: `sa`, Password: vacío)*
+  *(JDBC URL: `jdbc:h2:mem:inventory`, User: `sa`, Password: vacío)*
