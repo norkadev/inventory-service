@@ -39,8 +39,18 @@ public class RabbitMessagingConfiguration {
     }
 
     @Bean
+    public TopicExchange catalogEventsExchange() {
+        return new TopicExchange(RabbitTopology.CATALOG_EVENTS_EXCHANGE, true, false);
+    }
+
+    @Bean
     DirectExchange orderEventsDeadLetterExchange() {
         return new DirectExchange(RabbitTopology.ORDER_EVENTS_DLX, true, false);
+    }
+
+    @Bean
+    public DirectExchange catalogEventsDeadLetterExchange() {
+        return new DirectExchange(RabbitTopology.CATALOG_EVENTS_DLX, true, false);
     }
 
     @Bean
@@ -52,8 +62,21 @@ public class RabbitMessagingConfiguration {
     }
 
     @Bean
+    public Queue catalogEventsQueue() {
+        return QueueBuilder.durable(RabbitTopology.CATALOG_EVENTS_QUEUE)
+                .deadLetterExchange(RabbitTopology.CATALOG_EVENTS_DLX)
+                .deadLetterRoutingKey(RabbitTopology.CATALOG_EVENTS_QUEUE)
+                .build();
+    }
+
+    @Bean
     Queue orderEventsDeadLetterQueue() {
         return QueueBuilder.durable(RabbitTopology.ORDER_EVENTS_DLQ).build();
+    }
+
+    @Bean
+    public Queue catalogEventsDeadLetterQueue() {
+        return QueueBuilder.durable(RabbitTopology.CATALOG_EVENTS_DLQ).build();
     }
 
     @Bean
@@ -66,6 +89,15 @@ public class RabbitMessagingConfiguration {
     }
 
     @Bean
+    public Binding catalogEventsBinding(
+            @Qualifier("catalogEventsQueue") Queue catalogEventsQueue,
+            @Qualifier("catalogEventsExchange") TopicExchange catalogEventsExchange) {
+        return BindingBuilder.bind(catalogEventsQueue)
+                .to(catalogEventsExchange)
+                .with(RabbitTopology.CATALOG_EVENTS_BINDING_KEY);
+    }
+
+    @Bean
     Binding orderEventsDeadLetterBinding(
             @Qualifier("orderEventsDeadLetterQueue") Queue orderEventsDeadLetterQueue,
             DirectExchange orderEventsDeadLetterExchange) {
@@ -75,7 +107,16 @@ public class RabbitMessagingConfiguration {
     }
 
     @Bean
-    Advice orderEventsRetryAdvice(MessagingRetryProperties retry) {
+    public Binding catalogEventsDeadLetterBinding(
+            @Qualifier("catalogEventsDeadLetterQueue") Queue catalogEventsDeadLetterQueue,
+            @Qualifier("catalogEventsDeadLetterExchange") DirectExchange catalogEventsDeadLetterExchange) {
+        return BindingBuilder.bind(catalogEventsDeadLetterQueue)
+                .to(catalogEventsDeadLetterExchange)
+                .with(RabbitTopology.CATALOG_EVENTS_QUEUE);
+    }
+
+    @Bean
+    Advice messagingRetryAdvice(MessagingRetryProperties retry) {
         return RetryInterceptorBuilder.stateless()
                 .configureRetryPolicy(policy -> policy
                         .maxRetries(retry.maxAttempts() - 1)
@@ -91,10 +132,10 @@ public class RabbitMessagingConfiguration {
     SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
             SimpleRabbitListenerContainerFactoryConfigurer configurer,
             ConnectionFactory connectionFactory,
-            Advice orderEventsRetryAdvice) {
+            Advice messagingRetryAdvice) {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         configurer.configure(factory, connectionFactory);
-        factory.setAdviceChain(orderEventsRetryAdvice);
+        factory.setAdviceChain(messagingRetryAdvice);
         return factory;
     }
 }
