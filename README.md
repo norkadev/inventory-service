@@ -1,4 +1,7 @@
-# 📦 Inventory Service
+### ⚠️ Este proyecto migró al repositorio unificado: https://github.com/norkadev/microservicios
+
+---
+### 📦 Inventory Service
 
 Microservicio encargado de la gestión de stock y reservas de inventario (`InventoryItem` / `StockReservation`), diseñado bajo principios de **alta resiliencia, consistencia eventual y tolerancia a fallos** utilizando **Spring Boot** y **RabbitMQ**.
 
