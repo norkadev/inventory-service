@@ -18,12 +18,6 @@ spring:
         concurrency: 1
         max-concurrency: 1
         default-requeue-rejected: false
-  jpa:
-    defer-datasource-initialization: true
-  sql:
-    init:
-      mode: always
-
 app:
   messaging:
     retry:
